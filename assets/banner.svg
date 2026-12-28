@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="BOSS直聘求职者端 · 批量跟进（复聊）">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#0b2a2e"/>
+      <stop offset="1" stop-color="#0e3b3a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.32" r="0.6">
+      <stop offset="0" stop-color="#00a6a7" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#00a6a7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#grid)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glow)"/>
+
+  <!-- 左侧文案 -->
+  <g font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',system-ui,sans-serif">
+    <text x="72" y="92" fill="#2dd4bf" font-size="15" font-weight="700" letter-spacing="6">TAMPERMONKEY USERSCRIPT</text>
+    <text x="72" y="160" fill="#ffffff" font-size="44" font-weight="800">BOSS直聘求职者端 · 批量跟进（复聊）</text>
+    <text x="72" y="206" fill="#9fb3c8" font-size="19">Batch follow-up assistant for BOSS Zhipin — scan, filter, pace, auto-stop.</text>
+  </g>
+
+  <!-- 特性胶囊 -->
+  <g font-family="'Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="600">
+    <rect x="72" y="246" width="170" height="36" rx="18" fill="#00a6a7" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="157" y="269" fill="#7ef0e4" text-anchor="middle">Virtual-list Scan</text>
+
+    <rect x="254" y="246" width="126" height="36" rx="18" fill="#00a6a7" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="317" y="269" fill="#7ef0e4" text-anchor="middle">Multi-filter</text>
+
+    <rect x="392" y="246" width="146" height="36" rx="18" fill="#00a6a7" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="465" y="269" fill="#7ef0e4" text-anchor="middle">Random Pacing</text>
+
+    <rect x="550" y="246" width="154" height="36" rx="18" fill="#00a6a7" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="627" y="269" fill="#7ef0e4" text-anchor="middle">Risk Auto-stop</text>
+
+    <rect x="716" y="246" width="156" height="36" rx="18" fill="#00a6a7" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="794" y="269" fill="#7ef0e4" text-anchor="middle">Cooldown Guard</text>
+  </g>
+
+  <!-- 右侧示意面板 -->
+  <g transform="translate(936 52)" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+    <rect width="276" height="256" rx="16" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.14"/>
+    <circle cx="26" cy="30" r="5" fill="#2dd4bf"/>
+    <text x="42" y="35" fill="#e6edf3" font-size="14" font-weight="700">求职者端 · 批量跟进</text>
+    <circle cx="246" cy="30" r="4" fill="#2dd4bf"/>
+
+    <rect x="18" y="54" width="240" height="46" rx="8" fill="#ffffff" fill-opacity="0.07"/>
+    <rect x="30" y="68" width="200" height="6" rx="3" fill="#ffffff" fill-opacity="0.28"/>
+    <rect x="30" y="82" width="150" height="6" rx="3" fill="#ffffff" fill-opacity="0.18"/>
+
+    <rect x="18" y="112" width="240" height="28" rx="8" fill="#ffffff" fill-opacity="0.07"/>
+    <rect x="30" y="124" width="120" height="6" rx="3" fill="#ffffff" fill-opacity="0.25"/>
+
+    <rect x="18" y="152" width="88" height="30" rx="8" fill="#ffffff" fill-opacity="0.1"/>
+    <rect x="114" y="152" width="88" height="30" rx="8" fill="#00a6a7"/>
+    <rect x="210" y="152" width="48" height="30" rx="8" fill="#ffffff" fill-opacity="0.1"/>
+
+    <rect x="18" y="196" width="240" height="44" rx="8" fill="#000000" fill-opacity="0.22"/>
+    <rect x="30" y="208" width="170" height="5" rx="2.5" fill="#2dd4bf" fill-opacity="0.75"/>
+    <rect x="30" y="222" width="120" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.25"/>
+  </g>
+
+  <text x="72" y="336" fill="#64748b" font-family="'Segoe UI',system-ui,sans-serif" font-size="14">github.com/xxxlsls/boss-geek-batch-followup</text>
+</svg>
