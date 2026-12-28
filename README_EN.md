@@ -2,89 +2,36 @@
 
 <img src="assets/banner-en.svg" alt="BOSS Zhipin Batch Follow-up" width="100%" />
 
-# BOSS Zhipin Batch Follow-up (Job-Seeker Side)
+# BOSS Zhipin · Follow-up for job seekers
 
-**A Tampermonkey userscript for the BOSS Zhipin job-seeker chat page: scan historical conversations by conditions → open each one and send a follow-up message, with randomized pacing and risk-control auto-stop built in.**
+Filter chats by read status, elapsed time and message count. Check the shortlist before sending a follow-up.
 
-[简体中文](README.md) | English
+[简体中文](README.md)　·　**English**
 
-<!-- Primary badges -->
-<p>
-  <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Firefox-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Platform">
-  <img src="https://img.shields.io/badge/Tampermonkey-1.2.0-00a6a7?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="Tampermonkey">
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/releases"><img src="https://img.shields.io/github/v/tag/xxxlsls/boss-geek-batch-followup?style=for-the-badge&label=release&color=00a6a7" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/xxxlsls/boss-geek-batch-followup?style=for-the-badge&color=3DA639" alt="License"></a>
-  <img src="https://img.shields.io/badge/PRs-welcome-ff69b4?style=for-the-badge" alt="PRs Welcome">
-</p>
+[![Userscript v1.2.0](https://img.shields.io/badge/Userscript-v1.2.0-117D79?style=flat-square&logo=javascript&logoColor=white)](https://github.com/xxxlsls/boss-geek-batch-followup/releases/tag/v1.2.0)
+[![Tampermonkey Browser](https://img.shields.io/badge/Tampermonkey-Browser-3163A8?style=flat-square&logo=tampermonkey&logoColor=white)](https://www.tampermonkey.net/)
+[![Storage localStorage](https://img.shields.io/badge/Storage-localStorage-565799?style=flat-square)](boss-geek-batch-followup.user.js)
+[![License MIT](https://img.shields.io/badge/License-MIT-218255?style=flat-square&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-<!-- Stats badges -->
-<p>
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/stargazers"><img src="https://img.shields.io/github/stars/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=github" alt="Stars"></a>
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/forks"><img src="https://img.shields.io/github/forks/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=github" alt="Forks"></a>
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/issues"><img src="https://img.shields.io/github/issues/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=github" alt="Issues"></a>
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/pulls"><img src="https://img.shields.io/github/issues-pr/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=github" alt="PRs"></a>
-  <a href="https://github.com/xxxlsls/boss-geek-batch-followup/commits/main"><img src="https://img.shields.io/github/last-commit/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=git" alt="Last Commit"></a>
-  <img src="https://img.shields.io/github/languages/top/xxxlsls/boss-geek-batch-followup?style=flat-square&logo=javascript&logoColor=black" alt="Top Language">
-</p>
-
-<!-- Language switch -->
-<p>
-  <a href="README.md"><img src="https://img.shields.io/badge/简体中文-Switch-1f6feb?style=flat-square" alt="简体中文"></a>
-  <a href="README_EN.md"><img src="https://img.shields.io/badge/English-Current-00a6a7?style=flat-square" alt="English"></a>
-</p>
+[Install](#installation) · [First run](#first-run) · [Settings](#panel-parameters) · [Source](boss-geek-batch-followup.user.js)
 
 </div>
 
-## 📖 Introduction
+## First run
 
-`boss-geek-batch-followup` is a single-file browser userscript (Tampermonkey) for the BOSS Zhipin job-seeker chat page at `https://www.zhipin.com/web/geek/chat*`.
+After installation, open the [job-seeker inbox](https://www.zhipin.com/web/geek/chat). The panel uses Chinese labels.
 
-It automates the repetitive loop of *scroll the chat list → decide which conversations need a follow-up → open each one → type the message → hit send*:
+| Control | What happens |
+| --- | --- |
+| **扫描预览** · Preview | Shows up to 20 matches in the log. Counting rounds may open chats. Preview sends no messages. |
+| **开始跟进** · Start | Sends real messages. The script scans again if there is no preview, the filters changed or the preview is over three minutes old. |
+| **停止** · Stop | Requests a stop. Messages already sent stay sent. |
 
-- Auto-scrolls the virtualized conversation list so the entire history is collected;
-- Filters by read/delivered status, time since the last message, conversation rounds, and whether the other side has replied;
-- Sends a follow-up message to every matched conversation with randomized delays, batch rests, a per-run cap, and a cooldown window;
-- Stops immediately and logs to the panel when the page shows a risk-control hint (rate limit, verification, etc.).
+> **Check the message and recipients first.** Use the script only for relevant follow-ups permitted by the platform. Detection of on-screen warnings is best effort.
 
-> For learning and personal productivity only. Keep the sending rate reasonable and follow the platform's rules.
+## Installation
 
-## ✨ Features
-
-| Feature | Description |
-|---|---|
-| 🧭 **Full virtual-list scan** | The chat list only renders ~40 rows at a time. The script scrolls in steps and collects every rendered row, handling page loading, the "no more" footer and list re-ordering |
-| 🎯 **Multi-dimensional filters** | Status (read / delivered / all) × silence age (just now / x min / x hours / x days / yesterday / day before / time / date) × conversation rounds |
-| 💬 **Round counting** | Opens each candidate conversation read-only and counts real chat bubbles (my / their counts, direction of the last message); results are cached for 14 days keyed by `time\|status\|last-message` signature |
-| ✍️ **Auto-saved message** | Typing in the panel persists to `localStorage`; max 500 characters; empty messages are rejected |
-| ⏱️ **Randomized pacing** | 8–15 s random delay between sends (default); a 30–60 s rest after every 8 successful sends |
-| 🛑 **Risk-control auto-stop** | Watches for new dialogs/toasts after each action and stops the whole run when a keyword matches (频繁 / 上限 / 验证 / 异常 / 失败 etc.) |
-| 🧊 **Cooldown guard** | The same conversation is never followed up twice within 20 hours; send records older than 30 days are pruned |
-| ✅ **Send verification** | After clicking send, confirms the input is cleared and the send button is disabled again; on uncertainty the input is cleared to avoid mis-sending during conversation switches |
-| 📊 **Live log** | Timestamped log, progress updates and a preview of the first 20 matched conversations |
-| 🧪 **Debug hooks** | Exposes `window.__fy2` on the page, including `dryInput` (fill without sending) for dry runs |
-
-## 🔄 Workflow
-
-```mermaid
-flowchart TD
-    A[Open chat page] --> B[Scan preview]
-    B --> C[Scroll and load all conversations]
-    C --> D[Base filter: status, silence age, cooldown]
-    D --> E{Round filter enabled}
-    E -->|Yes| F[Open each conversation, read-only bubble count]
-    F --> G[Keep: rounds below threshold, no reply yet]
-    E -->|No| H[Build target queue]
-    G --> H
-    H --> I[Start: open / fill message / send / verify]
-    I --> J{Risk-control dialog or toast}
-    J -->|Yes| K[Stop immediately and log]
-    J -->|No| L[Random delay or batch rest]
-    L --> I
-```
-
-## 📦 Installation
-
-### Option 1: One-click install (recommended)
+### Install with Tampermonkey
 
 1. Install the [Tampermonkey](https://www.tampermonkey.net/) extension for Chrome / Edge / Firefox;
 2. Click the button below — Tampermonkey will open the install page automatically;
@@ -96,7 +43,7 @@ flowchart TD
   </a>
 </p>
 
-### Option 2: Manual install
+### Manual installation
 
 1. Download [`boss-geek-batch-followup.user.js`](boss-geek-batch-followup.user.js) from this repository;
 2. Open the Tampermonkey dashboard → **Create a new script**;
@@ -106,13 +53,13 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 
 > `@downloadURL` / `@updateURL` point to the `main` branch of this repository, so Tampermonkey will pick up future version updates automatically.
 
-## 🚀 Usage
+## Usage
 
 ### Quick start
 
 1. Sign in to BOSS Zhipin, open `https://www.zhipin.com/web/geek/chat` and wait until the left conversation list has loaded;
 2. Fill in the follow-up message in the panel (required, auto-saved);
-3. Pick a **filter** mode and adjust silence age, round threshold, delay and per-run cap as needed;
+3. Pick a **filter** mode and adjust time since the last message, round threshold, delay and per-run cap as needed;
 4. Click **扫描预览 (Scan preview)** and review the candidate list in the log (the first 20 are listed one by one);
 5. When satisfied, click **开始跟进 (Start)**; you can press **停止 (Stop)** at any time;
 6. The log ends with a summary: *本次成功发送 N 条* (N messages sent successfully).
@@ -151,17 +98,67 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 | `scanStep` / `scanWaitMs` | 1800px / 320ms | Virtual-list scroll step and render wait |
 | `sendCheckMs` | 4000 | Max wait for send confirmation after clicking send |
 
-> All values live in the `CFG` object at the top of the script; panel-adjustable options (filter, silence age, rounds, delay, cap) take precedence and are persisted to `localStorage`.
+> All values live in the `CFG` object at the top of the script; panel-adjustable options (filter, time since the last message, rounds, delay, cap) take precedence and are persisted to `localStorage`.
 
 ### Local storage (`localStorage`)
 
+The message and conversation metadata are stored in this browser profile. Clearing site data also clears cooldown records. Redact names and chat text before sharing logs.
+
 | Key | Content |
 |---|---|
-| `fy.followup.cfg.v1` | Panel config (message, filter mode, silence age, rounds, delay, cap) |
+| `fy.followup.cfg.v1` | Panel config (message, filter mode, time since the last message, rounds, delay, cap) |
 | `fy.followup.sent.v1` | Send records for cooldown checks; entries older than 30 days are pruned |
 | `fy.followup.rounds.v1` | Round-count cache keyed by signature; entries older than 14 days are pruned |
 
-## 🧠 How it works
+## Introduction
+
+`boss-geek-batch-followup` is a single-file browser userscript (Tampermonkey) for the BOSS Zhipin job-seeker chat page at `https://www.zhipin.com/web/geek/chat*`.
+
+It automates the repetitive loop of *scroll the chat list → decide which conversations need a follow-up → open each one → type the message → hit send*:
+
+- Scrolls the virtualized list to collect conversations as they load.
+- Filters by read/delivered status, time since the last message, conversation rounds, and whether the other side has replied;
+- Sends a follow-up message to every matched conversation with randomized delays, batch rests, a per-run cap, and a cooldown window;
+- Stops immediately and logs to the panel when the page shows a risk-control hint (rate limit, verification, etc.).
+
+> For learning and personal productivity only. Keep the sending rate reasonable and follow the platform's rules.
+
+## Features
+
+| Feature | Description |
+|---|---|
+| 🧭 **Full virtual-list scan** | The chat list only renders ~40 rows at a time. The script scrolls in steps and collects every rendered row, handling page loading, the "no more" footer and list re-ordering |
+| 🎯 **Multi-dimensional filters** | Status (read / delivered / all) × time since the last message (just now / x min / x hours / x days / yesterday / day before / time / date) × conversation rounds |
+| 💬 **Round counting** | Opens each candidate conversation read-only and counts real chat bubbles (my / their counts, direction of the last message); results are cached for 14 days keyed by `time\|status\|last-message` signature |
+| ✍️ **Auto-saved message** | Typing in the panel persists to `localStorage`; max 500 characters; empty messages are rejected |
+| ⏱️ **Randomized pacing** | 8–15 s random delay between sends (default); a 30–60 s rest after every 8 successful sends |
+| 🛑 **Risk-control auto-stop** | Watches for new dialogs/toasts after each action and stops the whole run when a keyword matches (频繁 / 上限 / 验证 / 异常 / 失败 etc.) |
+| 🧊 **Cooldown guard** | Skips a conversation for 20 hours after a recorded send in this browser; send records older than 30 days are pruned |
+| ✅ **Send verification** | After clicking send, confirms the input is cleared and the send button is disabled again; on uncertainty the input is cleared to avoid mis-sending during conversation switches |
+| 📊 **Live log** | Timestamped log, progress updates and a preview of the first 20 matched conversations |
+| 🧪 **Debug hooks** | Exposes `window.__fy2` on the page, including `dryInput` (fill without sending) for dry runs |
+
+## Workflow
+
+```mermaid
+flowchart TD
+    A["Scan and filter chats"] --> B{"Count rounds?"}
+    B -->|Yes| C["Open chats and count messages"]
+    B -->|No| D["Preview matches"]
+    C --> D
+    D --> E{"Start a run?"}
+    E -->|No| F["Finish without sending"]
+    E -->|Yes| G["Recheck the queue and apply the cap"]
+    G --> H{"Another eligible chat?"}
+    H -->|No| I["Show summary"]
+    H -->|Yes| J["Open chat, fill message, send and verify"]
+    J --> K{"Stop requested or warning detected?"}
+    K -->|Yes| I
+    K -->|No| L["Wait before continuing"]
+    L --> H
+```
+
+## How it works
 
 - **Virtual-list scan** — The conversation list is virtualized and only renders ~40 rows at a time. The script scrolls down in 1800px steps, collects the `.friend-content` rows in the current render window and derives each row's real index from scroll position + row height. At the bottom it waits for the next page to load, then nudges forward in small steps so the beginning of the new page enters the render window without gaps.
 - **Conversation locating** — Before sending or counting, the target row is scrolled into view by index and a full pointer event sequence is dispatched (`pointerdown → mousedown → pointerup → mouseup → click`). If the first click is swallowed by a virtual-list repaint, it clicks again automatically.
@@ -169,7 +166,7 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 - **Message input** — Uses `document.execCommand('insertText')` first to mimic real typing; falls back to writing `textContent` and dispatching an `InputEvent`. After sending it verifies that the input is cleared and the send button is disabled; on uncertainty the input is cleared to avoid mis-sending during a conversation switch.
 - **Risk sensing** — Compares new dialogs and toasts before/after each action and stops the current run immediately when any `stopWords` keyword matches.
 
-## 🛠️ Debug hooks
+## Debug hooks
 
 The script exposes `window.__fy2` on the page for console dry runs and troubleshooting:
 
@@ -192,7 +189,7 @@ window.__fy2.scanPreview();
 // After the scan, pick any candidate key for a fill-only dry run
 ```
 
-## 📁 Repository layout
+## Repository layout
 
 ```
 boss-geek-batch-followup/
@@ -206,19 +203,19 @@ boss-geek-batch-followup/
 └── .gitignore
 ```
 
-## ⚠️ Notes
+## Notes
 
 - Works only on `https://www.zhipin.com/web/geek/chat*`;
 - If the site's front end changes (DOM structure / class names), selectors may break and the script needs updating;
 - Do not touch the conversation list or the input box while a run is in progress;
-- During **Scan preview** the script opens each candidate conversation read-only (no messages are sent) — this is expected;
+- With round counting enabled, **Scan preview** may open candidate chats to count messages.
 - The first round-count run can be slow (each conversation is opened and read); results are cached afterwards.
 
-## 🤝 Contributing
+## Contributing
 
 - Bugs and feature requests: please open an [Issue](https://github.com/xxxlsls/boss-geek-batch-followup/issues);
 - PRs are welcome: selector fixes, layout adaptation, extra filter conditions, etc.
 
-## 📄 License
+## License
 
 Released under the [MIT License](LICENSE).
