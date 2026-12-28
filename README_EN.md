@@ -67,18 +67,18 @@ It automates the repetitive loop of *scroll the chat list → decide which conve
 
 ```mermaid
 flowchart LR
-    A["Open chat page<br/>zhipin.com/web/geek/chat"] --> B["Scan preview"]
-    B --> C["Scroll & load all conversations<br/>full virtual-list collection"]
-    C --> D["Base filter<br/>read/delivered status · silence age · cooldown"]
-    D --> E{"Round filter on?"}
-    E -- "Yes" --> F["Open each conversation<br/>read-only bubble counting"]
-    F --> G["Keep: rounds below threshold AND no reply yet"]
-    E -- "No" --> H["Build target queue"]
+    A[Open chat page] --> B[Scan preview]
+    B --> C[Scroll and load all conversations]
+    C --> D[Base filter: status, silence age, cooldown]
+    D --> E{Round filter enabled}
+    E -->|Yes| F[Open each conversation, read-only bubble count]
+    F --> G[Keep: rounds below threshold, no reply yet]
+    E -->|No| H[Build target queue]
     G --> H
-    H --> I["Start follow-up<br/>open → fill message → click send → verify"]
-    I --> J{"Risk-control dialog / toast?"}
-    J -- "Yes" --> K["Stop immediately & log"]
-    J -- "No" --> L["Random delay / batch rest"]
+    H --> I[Start: open, fill message, click send, verify]
+    I --> J{Risk-control dialog or toast}
+    J -->|Yes| K[Stop immediately and log]
+    J -->|No| L[Random delay or batch rest]
     L --> I
 ```
 
