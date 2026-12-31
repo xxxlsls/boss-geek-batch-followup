@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BOSS直聘求职者端 · 批量跟进（复聊）
 // @namespace    local.boss.geek.followup
-// @version      1.2.0
+// @version      1.3.0
 // @description  求职者端消息页批量跟进：按筛选条件扫描历史会话 → 逐个打开会话 → 填入跟进话术 → 点「发送」，带随机间隔、单次上限与风控提示自动停止
 // @match        https://www.zhipin.com/web/geek/chat*
 // @run-at       document-idle
@@ -19,6 +19,7 @@
   const CFG = {
     mode: 'read',             // read=仅[已读]未回 | mine=我发最后一条([已读]+[送达]) | all=全部会话
     minAgeHours: 24,          // 最后一条消息距今至少多少小时（0=不限）
+    maxAgeDays: 30,           // 最后一条消息距今最多多少天（只复聊最近一个月；0=不限）
     roundFilter: true,        // 对话轮数 < maxRounds 且 对方未回（需逐条打开会话数聊天气泡，结果缓存）
     maxRounds: 2,             // 轮数阈值（严格小于该值）
     roundMode: 'pair',        // pair=消息总条数÷2（一来一回=1轮） | mine=我方消息条数
@@ -281,7 +282,16 @@
 
   // ================= 筛选 =================
   function filterKey() {
-    return [CFG.mode, CFG.minAgeHours, CFG.roundFilter ? 1 : 0, CFG.maxRounds, CFG.roundMode].join('|');
+    return [CFG.mode, CFG.minAgeHours, CFG.maxAgeDays, CFG.roundFilter ? 1 : 0, CFG.maxRounds, CFG.roundMode].join('|');
+  }
+
+  function filterDesc() {
+    const st = CFG.mode === 'read' ? '仅[已读]未回' : CFG.mode === 'mine' ? '我发最后一条' : '全部会话';
+    const parts = [st];
+    if (CFG.minAgeHours > 0) parts.push(`静默≥${CFG.minAgeHours}小时`);
+    if (CFG.maxAgeDays > 0) parts.push(`最近≤${CFG.maxAgeDays}天`);
+    if (CFG.roundFilter) parts.push(`轮数<${CFG.maxRounds}轮且对方未回`);
+    return parts.join('，');
   }
 
   function filterItems(items) {
@@ -290,6 +300,9 @@
       if (CFG.mode === 'mine' && it.status !== 'read' && it.status !== 'delivered') return false;
       if (CFG.minAgeHours > 0) {
         if (it.ageHours == null || it.ageHours < CFG.minAgeHours) return false;
+      }
+      if (CFG.maxAgeDays > 0) {
+        if (it.ageHours == null || it.ageHours > CFG.maxAgeDays * 24) return false;
       }
       return true;
     }).sort((a, b) => a.idx - b.idx);
@@ -717,6 +730,7 @@
       </div>
       <div class="fy-row">
         <span>静默≥</span><input id="fy2-age" type="number" min="0" step="1"> 小时
+        <span>最近≤</span><input id="fy2-maxage" type="number" min="0" step="1"> 天
         <span>轮数&lt;</span><input id="fy2-rounds" type="number" min="0.5" step="0.5"> 轮
         <select id="fy2-rmode" title="轮数口径">
           <option value="pair">一来一回=1轮</option>
@@ -739,7 +753,7 @@
     document.body.appendChild(box);
 
     const $ = id => box.querySelector('#' + id);
-    const msgEl = $('fy2-msg'), modeEl = $('fy2-mode'), ageEl = $('fy2-age');
+    const msgEl = $('fy2-msg'), modeEl = $('fy2-mode'), ageEl = $('fy2-age'), maxAgeEl = $('fy2-maxage');
     const roundsEl = $('fy2-rounds'), rmodeEl = $('fy2-rmode');
     const minEl = $('fy2-min'), maxEl = $('fy2-max'), maxRunEl = $('fy2-maxrun');
     const OPT_BASE = { read: '仅 [已读] 未回', mine: '我发最后一条（已读+送达）', all: '全部会话（含对方回复）' };
@@ -763,12 +777,14 @@
     const savedRound = typeof saved.roundFilter === 'boolean' ? saved.roundFilter : CFG.roundFilter;
     setModeSel(savedBase, savedRound);
     if (saved.minAgeHours != null) ageEl.value = saved.minAgeHours;
+    if (saved.maxAgeDays != null) maxAgeEl.value = saved.maxAgeDays;
     if (saved.maxRounds != null) roundsEl.value = saved.maxRounds;
     if (saved.roundMode === 'mine' || saved.roundMode === 'pair') rmodeEl.value = saved.roundMode;
     if (saved.minDelayMs != null) minEl.value = saved.minDelayMs / 1000;
     if (saved.maxDelayMs != null) maxEl.value = saved.maxDelayMs / 1000;
     if (saved.maxPerRun != null) maxRunEl.value = saved.maxPerRun;
     if (!ageEl.value) ageEl.value = CFG.minAgeHours;
+    if (!maxAgeEl.value) maxAgeEl.value = CFG.maxAgeDays;
     if (!roundsEl.value) roundsEl.value = CFG.maxRounds;
     if (!minEl.value) minEl.value = CFG.minDelayMs / 1000;
     if (!maxEl.value) maxEl.value = CFG.maxDelayMs / 1000;
@@ -780,6 +796,7 @@
       CFG.mode = ['read', 'mine', 'all'].includes(base) ? base : 'read';
       CFG.roundFilter = mv.endsWith('+round');
       CFG.minAgeHours = Math.max(0, parseFloat(ageEl.value) || 0);
+      CFG.maxAgeDays = Math.max(0, parseFloat(maxAgeEl.value) || 0);
       CFG.maxRounds = Math.max(0.5, parseFloat(roundsEl.value) || 2);
       CFG.roundMode = rmodeEl.value === 'mine' ? 'mine' : 'pair';
       refreshRoundOpts(CFG.maxRounds);
@@ -790,13 +807,13 @@
       CFG.maxPerRun = Math.max(0, parseInt(maxRunEl.value, 10) || 0);
       try {
         localStorage.setItem(STORE_CFG, JSON.stringify({
-          msg: msgEl.value, mode: CFG.mode, minAgeHours: CFG.minAgeHours,
+          msg: msgEl.value, mode: CFG.mode, minAgeHours: CFG.minAgeHours, maxAgeDays: CFG.maxAgeDays,
           roundFilter: CFG.roundFilter, maxRounds: CFG.maxRounds, roundMode: CFG.roundMode,
           minDelayMs: CFG.minDelayMs, maxDelayMs: CFG.maxDelayMs, maxPerRun: CFG.maxPerRun
         }));
       } catch (e) {}
     };
-    [msgEl, modeEl, ageEl, roundsEl, rmodeEl, minEl, maxEl, maxRunEl].forEach(el => {
+    [msgEl, modeEl, ageEl, maxAgeEl, roundsEl, rmodeEl, minEl, maxEl, maxRunEl].forEach(el => {
       el.addEventListener('input', syncCfg);
       el.addEventListener('change', syncCfg);
     });
@@ -821,7 +838,7 @@
         $('fy2-scan').disabled = on;
         $('fy2-start').disabled = on;
         $('fy2-stop').disabled = !on;
-        [msgEl, modeEl, ageEl, roundsEl, rmodeEl, minEl, maxEl, maxRunEl].forEach(el => { el.disabled = on; });
+        [msgEl, modeEl, ageEl, maxAgeEl, roundsEl, rmodeEl, minEl, maxEl, maxRunEl].forEach(el => { el.disabled = on; });
         statusEl.textContent = on ? (label || '运行中') : '空闲';
         statusEl.style.color = on ? '#00a6a7' : '#86909c';
       },
@@ -852,7 +869,7 @@
       const baseAll = filterItems(items);
       let cands = baseAll.filter(t => !inCooldown(t.key));
       const cool = baseAll.length - cands.length;
-      ui.log(`列表扫描完成：共 ${items.length} 条会话，基础筛选符合 ${baseAll.length} 条` + (cool > 0 ? `（其中 ${cool} 条在冷却期内已跳过）` : ''), 'ok');
+      ui.log(`列表扫描完成：共 ${items.length} 条会话，基础筛选（${filterDesc()}）符合 ${baseAll.length} 条` + (cool > 0 ? `（其中 ${cool} 条在冷却期内已跳过）` : ''), 'ok');
 
       if (CFG.roundFilter && cands.length) {
         ui.setBusy(true, '统计轮数…');
@@ -898,7 +915,7 @@
         const items = await scanList(n => ui.log(`已扫描 ${n} 条会话…`));
         if (state.stop) { ui.log('已手动停止', 'warn'); return; }
         let cands = filterItems(items).filter(t => !inCooldown(t.key));
-        ui.log(`列表扫描完成：共 ${items.length} 条会话，基础+冷却筛选后 ${cands.length} 条`);
+        ui.log(`列表扫描完成：共 ${items.length} 条会话，基础+冷却筛选后 ${cands.length} 条（${filterDesc()}）`);
         if (CFG.roundFilter && cands.length) {
           ui.setBusy(true, '统计轮数…');
           ui.log(`开始统计对话轮数：需逐条打开 ${cands.length} 条会话数聊天气泡（只读，不发消息；统计过的走缓存）…`);

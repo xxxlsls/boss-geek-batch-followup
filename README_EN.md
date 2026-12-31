@@ -59,7 +59,7 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 
 1. Sign in to BOSS Zhipin, open `https://www.zhipin.com/web/geek/chat` and wait until the left conversation list has loaded;
 2. Fill in the follow-up message in the panel (required, auto-saved);
-3. Pick a **filter** mode and adjust time since the last message, round threshold, delay and per-run cap as needed;
+3. Pick a **filter** mode and adjust time since the last message, recent days (default 30), round threshold, delay and per-run cap as needed;
 4. Click **扫描预览 (Scan preview)** and review the candidate list in the log (the first 20 are listed one by one);
 5. When satisfied, click **开始跟进 (Start)**; you can press **停止 (Stop)** at any time;
 6. The log ends with a summary: *本次成功发送 N 条* (N messages sent successfully).
@@ -75,12 +75,15 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 | 全部会话（含对方回复） | No status filter |
 | 全部会话 + 轮数筛选 | All conversations with the round condition |
 
+> Every mode is further bounded by a time window: `silence ≥ N hours` **and** `recent ≤ M days`. Defaults are `24 hours / 30 days`, so only conversations whose last message is within the last month and older than 24 hours are followed up. Set **最近 ≤** to `0` to remove the upper bound.
+
 ### Panel parameters
 
 | Parameter | Default | Description |
 |---|---|---|
 | Follow-up message | Built-in default | Required, ≤ 500 chars, auto-saved on input |
 | Silence ≥ | 24 hours | Last message must be at least N hours old; 0 disables |
+| Recent ≤ | 30 days | Last message must be at most N days old (default: only the last month); 0 disables |
 | Rounds < | 2 | Strictly less than; only applies to filter modes with "+轮数" |
 | Round counting | one round trip = 1 round | The other option counts my messages as rounds |
 | Delay | 8 – 15 s | Random delay between two sends |
@@ -98,7 +101,7 @@ After installation, open the [BOSS Zhipin chat page](https://www.zhipin.com/web/
 | `scanStep` / `scanWaitMs` | 1800px / 320ms | Virtual-list scroll step and render wait |
 | `sendCheckMs` | 4000 | Max wait for send confirmation after clicking send |
 
-> All values live in the `CFG` object at the top of the script; panel-adjustable options (filter, time since the last message, rounds, delay, cap) take precedence and are persisted to `localStorage`.
+> All values live in the `CFG` object at the top of the script; panel-adjustable options (filter, time since the last message, recent days, rounds, delay, cap) take precedence and are persisted to `localStorage`.
 
 ### Local storage (`localStorage`)
 
@@ -106,7 +109,7 @@ The message and conversation metadata are stored in this browser profile. Cleari
 
 | Key | Content |
 |---|---|
-| `fy.followup.cfg.v1` | Panel config (message, filter mode, time since the last message, rounds, delay, cap) |
+| `fy.followup.cfg.v1` | Panel config (message, filter mode, time since the last message, recent days, rounds, delay, cap) |
 | `fy.followup.sent.v1` | Send records for cooldown checks; entries older than 30 days are pruned |
 | `fy.followup.rounds.v1` | Round-count cache keyed by signature; entries older than 14 days are pruned |
 
@@ -117,7 +120,7 @@ The message and conversation metadata are stored in this browser profile. Cleari
 It automates the repetitive loop of *scroll the chat list → decide which conversations need a follow-up → open each one → type the message → hit send*:
 
 - Scrolls the virtualized list to collect conversations as they load.
-- Filters by read/delivered status, time since the last message, conversation rounds, and whether the other side has replied;
+- Filters by read/delivered status, time window (silence age + recent-days cap, default: only the last 30 days), conversation rounds, and whether the other side has replied;
 - Sends a follow-up message to every matched conversation with randomized delays, batch rests, a per-run cap, and a cooldown window;
 - Stops immediately and logs to the panel when the page shows a risk-control hint (rate limit, verification, etc.).
 
@@ -128,7 +131,7 @@ It automates the repetitive loop of *scroll the chat list → decide which conve
 | Feature | Description |
 |---|---|
 | 🧭 **Full virtual-list scan** | The chat list only renders ~40 rows at a time. The script scrolls in steps and collects every rendered row, handling page loading, the "no more" footer and list re-ordering |
-| 🎯 **Multi-dimensional filters** | Status (read / delivered / all) × time since the last message (just now / x min / x hours / x days / yesterday / day before / time / date) × conversation rounds |
+| 🎯 **Multi-dimensional filters** | Status (read / delivered / all) × time window (silence age + recent-days cap, default: only the last 30 days) × conversation rounds |
 | 💬 **Round counting** | Opens each candidate conversation read-only and counts real chat bubbles (my / their counts, direction of the last message); results are cached for 14 days keyed by `time\|status\|last-message` signature |
 | ✍️ **Auto-saved message** | Typing in the panel persists to `localStorage`; max 500 characters; empty messages are rejected |
 | ⏱️ **Randomized pacing** | 8–15 s random delay between sends (default); a 30–60 s rest after every 8 successful sends |
